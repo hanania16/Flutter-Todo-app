@@ -16,6 +16,7 @@ class TaskListScreen extends ConsumerWidget {
       ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
+          duration: const Duration(seconds: 5),
           content: Text('Deleted "${task.title}"'),
           action: SnackBarAction(
             label: 'Undo',
