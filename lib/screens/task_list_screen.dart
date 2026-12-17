@@ -28,6 +28,45 @@ class TaskListScreen extends ConsumerWidget {
       );
   }
 
+  Future<void> _renameTask(
+    BuildContext context,
+    WidgetRef ref,
+    Task task,
+  ) async {
+    final controller = TextEditingController(text: task.title);
+    final newTitle = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit task'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Title',
+            border: OutlineInputBorder(),
+          ),
+          onSubmitted: (value) => Navigator.of(context).pop(value.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    controller.dispose();
+
+    if (newTitle != null && newTitle.isNotEmpty) {
+      ref.read(taskProvider.notifier).editTask(task.id, newTitle);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tasks = ref.watch(taskProvider);
@@ -74,25 +113,34 @@ class TaskListScreen extends ConsumerWidget {
                       leading: Checkbox(
                         value: task.isCompleted,
                         onChanged: (_) {
-                          ref
-                              .read(taskProvider.notifier)
-                              .toggleTask(task.id);
+                          ref.read(taskProvider.notifier).toggleTask(task.id);
                         },
                       ),
                       title: AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 300),
-                        style:
-                            Theme.of(context).textTheme.titleMedium!.copyWith(
-                                  decoration: task.isCompleted
-                                      ? TextDecoration.lineThrough
-                                      : TextDecoration.none,
-                                ),
+                        style: Theme.of(context).textTheme.titleMedium!
+                            .copyWith(
+                              decoration: task.isCompleted
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
+                            ),
                         child: Text(task.title),
                       ),
-                      trailing: IconButton(
-                        tooltip: 'Delete task',
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _deleteWithUndo(context, ref, task),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Edit task name',
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () => _renameTask(context, ref, task),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete task',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () =>
+                                _deleteWithUndo(context, ref, task),
+                          ),
+                        ],
                       ),
                     ),
                   ),
