@@ -6,11 +6,7 @@ import 'router/app_router.dart';
 import 'providers/theme_provider.dart';
 
 void main() {
-  runApp(
-    const ProviderScope(
-      child: TodoApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: TodoApp()));
 }
 
 class TodoApp extends ConsumerWidget {

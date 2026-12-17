@@ -6,17 +6,10 @@ import '../models/task.dart';
 import '../providers/task_provider.dart';
 import '../providers/theme_provider.dart';
 
-class TaskListScreen extends ConsumerStatefulWidget {
+class TaskListScreen extends ConsumerWidget {
   const TaskListScreen({super.key});
 
-  @override
-  ConsumerState<TaskListScreen> createState() => _TaskListScreenState();
-}
-
-class _TaskListScreenState extends ConsumerState<TaskListScreen> {
-  int _selectedIndex = 0;
-
-  void _deleteWithUndo(BuildContext context, Task task) {
+  void _deleteWithUndo(BuildContext context, WidgetRef ref, Task task) {
     ref.read(taskProvider.notifier).deleteTask(task.id);
 
     ScaffoldMessenger.of(context)
@@ -24,6 +17,7 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
       ..showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 5),
+          persist: false,
           content: Text('Deleted "${task.title}"'),
           action: SnackBarAction(
             label: 'Undo',
@@ -35,52 +29,15 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
       );
   }
 
-  Future<void> _renameTask(BuildContext context, Task task) async {
-    var title = task.title;
-    final newTitle = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit task'),
-        content: TextFormField(
-          initialValue: task.title,
-          autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Title',
-            border: OutlineInputBorder(),
-          ),
-          onChanged: (value) => title = value,
-          onFieldSubmitted: (value) => Navigator.of(context).pop(value.trim()),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(title.trim()),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-
-    if (newTitle != null && newTitle.isNotEmpty) {
-      ref.read(taskProvider.notifier).editTask(task.id, newTitle);
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final allTasks = ref.watch(taskProvider);
-    final tasks = _selectedIndex == 0
-        ? allTasks
-        : allTasks.where((task) => task.isCompleted).toList();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tasks = ref.watch(taskProvider);
     final brightness = Theme.of(context).brightness;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_selectedIndex == 0 ? 'My Tasks' : 'Completed'),
+        title: const Text('My Todos'),
         actions: [
           IconButton(
             tooltip: 'Toggle theme',
@@ -97,8 +54,16 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
       ),
       body: tasks.isEmpty
           ? Center(
-              child: Text(
-                _selectedIndex == 0 ? 'No tasks yet' : 'No completed tasks',
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('No todos yet'),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: () => context.push('/todo/new'),
+                    child: const Text('Add your first todo'),
+                  ),
+                ],
               ),
             )
           : ListView.builder(
@@ -106,74 +71,50 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
               itemCount: tasks.length,
               itemBuilder: (context, index) {
                 final task = tasks[index];
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
+                return Card(
+                  color: task.isCompleted
+                      ? colorScheme.surfaceContainerHighest
+                      : null,
                   margin: const EdgeInsets.only(bottom: 8),
-                  decoration: BoxDecoration(
-                    color: task.isCompleted
-                        ? colorScheme.surfaceContainerHighest
-                        : colorScheme.surface,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: ListTile(
-                      onTap: () => context.push('/editor', extra: task),
-                      leading: Checkbox(
-                        value: task.isCompleted,
-                        onChanged: (_) {
-                          ref.read(taskProvider.notifier).toggleTask(task.id);
-                        },
+                  child: ListTile(
+                    onTap: () => context.push('/todo/${task.id}'),
+                    leading: Checkbox(
+                      value: task.isCompleted,
+                      onChanged: (_) {
+                        ref.read(taskProvider.notifier).toggleTask(task.id);
+                      },
+                    ),
+                    title: Text(
+                      task.title,
+                      style: TextStyle(
+                        decoration: task.isCompleted
+                            ? TextDecoration.lineThrough
+                            : TextDecoration.none,
                       ),
-                      title: AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 300),
-                        style: Theme.of(context).textTheme.titleMedium!
-                            .copyWith(
-                              decoration: task.isCompleted
-                                  ? TextDecoration.lineThrough
-                                  : TextDecoration.none,
-                            ),
-                        child: Text(task.title),
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            tooltip: 'Edit task name',
-                            icon: const Icon(Icons.edit_outlined),
-                            onPressed: () => _renameTask(context, task),
-                          ),
-                          IconButton(
-                            tooltip: 'Delete task',
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () => _deleteWithUndo(context, task),
-                          ),
-                        ],
-                      ),
+                    ),
+                    subtitle: task.dueDate == null
+                        ? null
+                        : Text('Due: ${_formatDate(task.dueDate!)}'),
+                    trailing: IconButton(
+                      tooltip: 'Delete todo',
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _deleteWithUndo(context, ref, task),
                     ),
                   ),
                 );
               },
             ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push('/editor'),
-        tooltip: 'Add task',
+        onPressed: () => context.push('/todo/new'),
+        tooltip: 'Add todo',
         child: const Icon(Icons.add),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.list), label: 'All'),
-          NavigationDestination(
-            icon: Icon(Icons.check_circle_outline),
-            selectedIcon: Icon(Icons.check_circle),
-            label: 'Completed',
-          ),
-        ],
       ),
     );
   }
+}
+
+String _formatDate(DateTime date) {
+  final month = date.month.toString().padLeft(2, '0');
+  final day = date.day.toString().padLeft(2, '0');
+  return '${date.year}-$month-$day';
 }

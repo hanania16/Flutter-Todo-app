@@ -6,13 +6,36 @@ class TaskNotifier extends Notifier<List<Task>> {
   @override
   List<Task> build() => [];
 
-  void addTask(String title) {
+  void addTask(String title, {String note = '', DateTime? dueDate}) {
     state = [
       ...state,
       Task(
         id: DateTime.now().microsecondsSinceEpoch.toString(),
         title: title,
+        note: note,
+        dueDate: dueDate,
       ),
+    ];
+  }
+
+  void editTask(
+    String id, {
+    required String title,
+    required String note,
+    DateTime? dueDate,
+  }) {
+    state = [
+      for (final task in state)
+        if (task.id == id)
+          Task(
+            id: task.id,
+            title: title,
+            note: note,
+            dueDate: dueDate,
+            isCompleted: task.isCompleted,
+          )
+        else
+          task,
     ];
   }
 
@@ -23,13 +46,6 @@ class TaskNotifier extends Notifier<List<Task>> {
           task.copyWith(isCompleted: !task.isCompleted)
         else
           task,
-    ];
-  }
-
-  void editTask(String id, String title) {
-    state = [
-      for (final task in state)
-        if (task.id == id) task.copyWith(title: title) else task,
     ];
   }
 
