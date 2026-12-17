@@ -36,19 +36,20 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
   }
 
   Future<void> _renameTask(BuildContext context, Task task) async {
-    final controller = TextEditingController(text: task.title);
+    var title = task.title;
     final newTitle = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Edit task'),
-        content: TextField(
-          controller: controller,
+        content: TextFormField(
+          initialValue: task.title,
           autofocus: true,
           decoration: const InputDecoration(
             labelText: 'Title',
             border: OutlineInputBorder(),
           ),
-          onSubmitted: (value) => Navigator.of(context).pop(value.trim()),
+          onChanged: (value) => title = value,
+          onFieldSubmitted: (value) => Navigator.of(context).pop(value.trim()),
         ),
         actions: [
           TextButton(
@@ -56,14 +57,12 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+            onPressed: () => Navigator.of(context).pop(title.trim()),
             child: const Text('Save'),
           ),
         ],
       ),
     );
-
-    controller.dispose();
 
     if (newTitle != null && newTitle.isNotEmpty) {
       ref.read(taskProvider.notifier).editTask(task.id, newTitle);
