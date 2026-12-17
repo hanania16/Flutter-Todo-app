@@ -6,10 +6,17 @@ import '../models/task.dart';
 import '../providers/task_provider.dart';
 import '../providers/theme_provider.dart';
 
-class TaskListScreen extends ConsumerWidget {
+class TaskListScreen extends ConsumerStatefulWidget {
   const TaskListScreen({super.key});
 
-  void _deleteWithUndo(BuildContext context, WidgetRef ref, Task task) {
+  @override
+  ConsumerState<TaskListScreen> createState() => _TaskListScreenState();
+}
+
+class _TaskListScreenState extends ConsumerState<TaskListScreen> {
+  int _selectedIndex = 0;
+
+  void _deleteWithUndo(BuildContext context, Task task) {
     ref.read(taskProvider.notifier).deleteTask(task.id);
 
     ScaffoldMessenger.of(context)
@@ -28,11 +35,7 @@ class TaskListScreen extends ConsumerWidget {
       );
   }
 
-  Future<void> _renameTask(
-    BuildContext context,
-    WidgetRef ref,
-    Task task,
-  ) async {
+  Future<void> _renameTask(BuildContext context, Task task) async {
     final controller = TextEditingController(text: task.title);
     final newTitle = await showDialog<String>(
       context: context,
@@ -68,14 +71,17 @@ class TaskListScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tasks = ref.watch(taskProvider);
+  Widget build(BuildContext context) {
+    final allTasks = ref.watch(taskProvider);
+    final tasks = _selectedIndex == 0
+        ? allTasks
+        : allTasks.where((task) => task.isCompleted).toList();
     final brightness = Theme.of(context).brightness;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Tasks'),
+        title: Text(_selectedIndex == 0 ? 'My Tasks' : 'Completed'),
         actions: [
           IconButton(
             tooltip: 'Toggle theme',
@@ -91,7 +97,11 @@ class TaskListScreen extends ConsumerWidget {
         ],
       ),
       body: tasks.isEmpty
-          ? const Center(child: Text('No tasks yet'))
+          ? Center(
+              child: Text(
+                _selectedIndex == 0 ? 'No tasks yet' : 'No completed tasks',
+              ),
+            )
           : ListView.builder(
               padding: const EdgeInsets.all(16),
               itemCount: tasks.length,
@@ -132,13 +142,12 @@ class TaskListScreen extends ConsumerWidget {
                           IconButton(
                             tooltip: 'Edit task name',
                             icon: const Icon(Icons.edit_outlined),
-                            onPressed: () => _renameTask(context, ref, task),
+                            onPressed: () => _renameTask(context, task),
                           ),
                           IconButton(
                             tooltip: 'Delete task',
                             icon: const Icon(Icons.delete_outline),
-                            onPressed: () =>
-                                _deleteWithUndo(context, ref, task),
+                            onPressed: () => _deleteWithUndo(context, task),
                           ),
                         ],
                       ),
@@ -151,6 +160,20 @@ class TaskListScreen extends ConsumerWidget {
         onPressed: () => context.push('/editor'),
         tooltip: 'Add task',
         child: const Icon(Icons.add),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.list), label: 'All'),
+          NavigationDestination(
+            icon: Icon(Icons.check_circle_outline),
+            selectedIcon: Icon(Icons.check_circle),
+            label: 'Completed',
+          ),
+        ],
       ),
     );
   }
