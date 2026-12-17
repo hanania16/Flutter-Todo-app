@@ -36,3 +36,7 @@ flutter test
 AI assistance was used to help with Flutter implementation, code organization, and reviewing the use of Riverpod and GoRouter.
 
 **Justification:** AI helped speed up development and clarify implementation patterns. The generated suggestions were reviewed and tested to ensure they met the assignment requirements.
+
+## Loom link
+
+https://www.loom.com/share/9ad2ad21468a4e4cb5c636648b7bc6ca
