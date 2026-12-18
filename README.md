@@ -6,13 +6,13 @@ A simple two-screen Todo List application built with Flutter and Dart.
 
 - View all todos with title, checkbox, optional due date, and note.
 - Add new todos from the list screen or the empty state button.
-- Edit existing todos on the same detail screen used for adding.
+- Edit existing todos using the same detail screen used for adding.
 - Mark todos as completed or incomplete with a strikethrough title.
 - Delete todos with an Undo snackbar that disappears after 5 seconds.
-- Pick an optional due date with `showDatePicker`.
+- Pick an optional due date using `showDatePicker`.
 - Switch between light and dark themes.
 - Animated fade and slide transitions between screens.
-- Show "Todo not found" for an unknown todo id.
+- Show "Todo not found" for an unknown todo ID.
 
 ## Technologies
 
@@ -36,10 +36,18 @@ flutter test
 
 ## AI Usage
 
-AI assistance was used to help write the Flutter code, organize the project into simple folders, and review the Riverpod and GoRouter usage.
+I used AI as a learning and development assistant while working on this project. For example, I used its assistance to understand and implement parts of the Riverpod state management,and organize the GoRouter navigation between the two screens.
 
-**Justification:** AI helped speed up development and clarify implementation patterns. The generated suggestions were reviewed and tested to ensure they met the assignment requirements.
+I also used AI to review parts of my code, understand errors, and improve the overall project structure.
 
-## Loom link
+**Justification:**
+
+I treated AI as a support tool rather than relying on it to complete the entire project. It helped me understand unfamiliar Flutter concepts, explore different implementation approaches, and work through problems more efficiently.
+
+## GitHub Repository
+
+https://github.com/hanania16/Flutter-Todo-app.git
+
+## Loom Recording
 
 https://www.loom.com/share/3c134c857d094cb5914d6b6e29224c54
