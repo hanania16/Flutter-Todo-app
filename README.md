@@ -42,4 +42,4 @@ AI assistance was used to help write the Flutter code, organize the project into
 
 ## Loom link
 
-https://www.loom.com/share/9ad2ad21468a4e4cb5c636648b7bc6ca
+https://www.loom.com/share/3c134c857d094cb5914d6b6e29224c54
